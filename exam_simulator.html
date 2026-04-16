@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C7 — Acids, Bases and Salts — Exam Simulator</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f5f7fa; color: #1a1a1a; line-height: 1.6; }
+  .header { background: #1a3c5e; color: white; padding: 20px; text-align: center; position: sticky; top: 0; z-index: 100; }
+  .header h1 { font-size: 22px; }
+  .timer { font-size: 28px; font-weight: 700; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .timer.warning { color: #ff9800; }
+  .timer.danger { color: #ff4444; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .exam-info {
+    background: white; border-radius: 12px; padding: 20px; margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center;
+  }
+  .exam-info .stat { display: inline-block; margin: 0 16px; }
+  .exam-info .stat-val { font-size: 24px; font-weight: 700; color: #2a5f8f; }
+  .exam-info .stat-label { font-size: 12px; color: #888; }
+  .q-card {
+    background: white; border-radius: 12px; padding: 24px; margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .q-card .q-header { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .q-card .q-num { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+  .q-card .q-marks { font-size: 12px; color: #2a5f8f; font-weight: 600; }
+  .q-card .q-text { font-size: 16px; margin-bottom: 12px; }
+  .q-card textarea {
+    width: 100%; min-height: 100px; padding: 12px; border: 2px solid #e0e0e0;
+    border-radius: 8px; font-family: inherit; font-size: 14px; resize: vertical;
+  }
+  .q-card textarea:focus { border-color: #2a5f8f; outline: none; }
+  .answer-reveal {
+    margin-top: 12px; padding: 12px 16px; background: #f0faf0;
+    border-left: 3px solid #2d8a4e; border-radius: 4px; font-size: 14px;
+    display: none; white-space: pre-wrap;
+  }
+  .answer-reveal.show { display: block; }
+  .controls { text-align: center; margin: 24px 0; }
+  .controls button {
+    padding: 12px 32px; border: none; border-radius: 8px; font-size: 16px;
+    font-weight: 600; cursor: pointer; margin: 0 8px;
+  }
+  .btn-start { background: #2a5f8f; color: white; }
+  .btn-start:hover { background: #1a3c5e; }
+  .btn-submit { background: #2d8a4e; color: white; }
+  .btn-submit:hover { background: #1d6a3e; }
+  .btn-show { background: #e0e0e0; color: #333; }
+  .btn-show:hover { background: #d0d0d0; }
+  .hidden { display: none; }
+  .results {
+    background: white; border-radius: 12px; padding: 32px; text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+  .results h2 { font-size: 28px; margin-bottom: 16px; }
+  .results .time-taken { font-size: 18px; color: #555; }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>C7 — Acids, Bases and Salts — Exam Simulator</h1>
+  <div class="timer" id="timer">--:--</div>
+</div>
+<div class="container">
+  <div class="exam-info" id="examInfo">
+    <div class="stat"><div class="stat-val" id="totalQ">-</div><div class="stat-label">Questions</div></div>
+    <div class="stat"><div class="stat-val" id="totalM">-</div><div class="stat-label">Total Marks</div></div>
+    <div class="stat"><div class="stat-val" id="timeLimit">-</div><div class="stat-label">Minutes</div></div>
+    <div style="margin-top:16px;">
+      <button class="btn-start" id="btnStart" onclick="startExam()">Start Exam</button>
+    </div>
+  </div>
+  <div id="questionsArea" class="hidden"></div>
+  <div id="submitArea" class="hidden controls">
+    <button class="btn-submit" onclick="submitExam()">Submit &amp; View Answers</button>
+  </div>
+  <div id="resultsArea" class="hidden"></div>
+</div>
+<script>
+const EXAM = {"title": "C7 \u2014 Acids, Bases and Salts", "timeMinutes": 45, "questions": [{"id": "Question C7.01", "question": "What do you understand by the word corrosive?", "answer": "Corrosive means a substance that can destroy or damage materials such as skin, metals, clothing and stonework by chemical action.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.02", "question": "What acid is present in (a) orange or lemon juice, (b) vinegar?", "answer": "(a) Citric acid (C\u2086H\u2088O\u2087). (b) Ethanoic acid (CH\u2083COOH).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.03", "question": "Methyl orange is an indicator. What does this mean?", "answer": "An indicator is a substance that changes colour depending on whether a solution is acidic or alkaline. Methyl orange turns red in acid and yellow in alkali.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.04", "question": "Is a solution acidic, alkaline or neutral if its pH is: (i) 11, (ii) 7, (iii) 8, (iv) 3?", "answer": "(i) pH 11 = alkaline; (ii) pH 7 = neutral; (iii) pH 8 = weakly alkaline; (iv) pH 3 = acidic.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.05", "question": "Which solution is more acidic: one with pH 4 or one with pH 1?", "answer": "The solution with pH 1 is more acidic. The lower the pH, the more acidic the solution.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.06", "question": "Write the formula for (a) sulfuric acid, (b) hydrochloric acid.", "answer": "(a) H\u2082SO\u2084; (b) HCl.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.07", "question": "Write balanced symbol equations for (i) copper oxide + nitric acid, (ii) zinc + hydrochloric acid.", "answer": "(i) CuO(s) + 2 HNO\u2083(aq) \u2192 Cu(NO\u2083)\u2082(aq) + H\u2082O(l); (ii) Zn(s) + 2 HCl(aq) \u2192 ZnCl\u2082(aq) + H\u2082(g).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.08", "question": "The ionic equation Zn(s) + 2H\u207a(aq) \u2192 Zn\u00b2\u207a(aq) + H\u2082(g) can be regarded as a redox reaction. Explain why. State which reactant has been oxidised.", "answer": "Zinc loses electrons (Zn \u2192 Zn\u00b2\u207a + 2e\u207b), so it is oxidised. Hydrogen ions gain electrons (2H\u207a + 2e\u207b \u2192 H\u2082), so they are reduced. Since both oxidation and reduction occur, it is a redox reaction. Zinc has been oxidised.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.09", "question": "What colour is the flame when sulfur burns?", "answer": "Bright blue flame.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.10", "question": "Define the term amphoteric oxide. Write balanced equations for aluminium oxide reacting with (a) hydrochloric acid and (b) sodium hydroxide.", "answer": "An amphoteric oxide can react with both acids and alkalis to produce a salt and water. (a) Al\u2082O\u2083(s) + 6 HCl(aq) \u2192 2 AlCl\u2083(aq) + 3 H\u2082O(l); (b) Al\u2082O\u2083(s) + 2 NaOH(aq) \u2192 2 NaAlO\u2082(aq) + H\u2082O(l).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.11", "question": "What are the parent acids of (a) potassium sulfate, (b) silver nitrate, (c) calcium carbonate?", "answer": "(a) Sulfuric acid (H\u2082SO\u2084); (b) Nitric acid (HNO\u2083); (c) Carbonic acid (H\u2082CO\u2083).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.12", "question": "Which acid and alkali would react to form (a) sodium chloride, (b) calcium nitrate, (c) ammonium sulfate?", "answer": "(a) HCl + NaOH; (b) 2 HNO\u2083 + Ca(OH)\u2082; (c) H\u2082SO\u2084 + 2 NH\u2083(aq).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.13", "question": "(a) The salts of which acid are all soluble in water? (b) Which two of the following are soluble: lead chloride, potassium sulfate, barium sulfate, silver chloride, ammonium nitrate?", "answer": "(a) Nitric acid \u2014 all nitrates are soluble. (b) Potassium sulfate and ammonium nitrate are soluble. (Lead chloride, barium sulfate and silver chloride are all insoluble.)", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.14", "question": "Name the salts formed when: (a) dilute HCl reacts with magnesium, (b) calcium oxide reacts with dilute HNO\u2083, (c) zinc carbonate reacts with dilute H\u2082SO\u2084.", "answer": "(a) Magnesium chloride (MgCl\u2082); (b) Calcium nitrate (Ca(NO\u2083)\u2082); (c) Zinc sulfate (ZnSO\u2084).", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.15", "question": "(a) In Method A, why is the solid used in excess? (b) How is the excess solid removed? (c) Name the two important pieces of graduated glassware in Method B (titration). (d) What colour is methyl orange in alkali? (e) Why should crystals not be heated too strongly when drying?", "answer": "(a) To ensure all the acid is used up, so the salt solution is not contaminated with unreacted acid. (b) By filtration \u2014 the excess solid stays in the filter paper and the salt solution passes through as the filtrate. (c) A burette and a volumetric pipette. (d) Yellow. (e) Heating too strongly removes the water of crystallisation, producing anhydrous powder instead of hydrated crystals.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.16", "question": "Which method (A or B) would you use to prepare zinc sulfate from the insoluble base zinc oxide? Write down the reagent and the word equation.", "answer": "Method A (excess insoluble base + acid). Reagent: dilute sulfuric acid. Word equation: zinc oxide + sulfuric acid \u2192 zinc sulfate + water.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.17", "question": "Which of these salts can be prepared by precipitation? (A) silver iodide, (B) magnesium nitrate, (C) lead(II) chloride.", "answer": "(A) Silver iodide \u2014 insoluble, so prepared by precipitation. (C) Lead(II) chloride \u2014 insoluble, so prepared by precipitation. (B) Magnesium nitrate is soluble, so it would be made by neutralisation/titration, NOT precipitation.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.18", "question": "The insoluble salt barium sulfate can be prepared from barium nitrate by precipitation. (a) Name a soluble salt that could be added to give a precipitate of barium sulfate. (b) What colour is the precipitate?", "answer": "(a) Any soluble sulfate, e.g. sodium sulfate (Na\u2082SO\u2084) or potassium sulfate (K\u2082SO\u2084). (b) White.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.19", "question": "Metals and non-metals produce different types of oxides. Identify which row correctly defines the nature of the oxides: sulfur forms an acidic oxide; magnesium forms a basic oxide.", "answer": "Row D \u2014 sulfur (non-metal) forms an acidic oxide; magnesium (metal) forms a basic oxide.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.20", "question": "A student tested 50 cm\u00b3 of hydrochloric acid with methyl orange, then added powdered calcium carbonate. (a) What colour did the indicator turn? (b) Write a word equation with state symbols. (c) When CO\u2082 is tested with moist universal indicator paper, it turns orange \u2014 what does this show? (d) Describe how you could use an indicator to find the pH of calcium hydroxide solution.", "answer": "(a) Red (methyl orange in acid is red). (b) hydrochloric acid(aq) + calcium carbonate(s) \u2192 calcium chloride(aq) + water(l) + carbon dioxide(g); 2HCl(aq) + CaCO\u2083(s) \u2192 CaCl\u2082(aq) + H\u2082O(l) + CO\u2082(g). (c) This shows that carbon dioxide is a weakly acidic gas \u2014 it dissolves in water to form a weak acid (carbonic acid). (d) Add a few drops of universal indicator to the calcium hydroxide solution and compare the colour to the pH colour chart to read off the pH value.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.21", "question": "A list of salts: barium sulfate, copper sulfate, potassium carbonate, sodium chloride, zinc nitrate. Identify the salt that: (a) cannot safely be made by reacting acid with a metal, (b) is made by titration, (c) is insoluble, (d) reacts with acid to produce a gas.", "answer": "(a) Copper sulfate \u2014 copper is too unreactive to react with dilute acid. (b) Sodium chloride \u2014 both NaOH and HCl are soluble, so titration (Method B) must be used. (c) Barium sulfate \u2014 insoluble in water. (d) Potassium carbonate \u2014 carbonates react with acid to produce CO\u2082 gas.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.22", "question": "Excess magnesium carbonate was added to dilute sulfuric acid to make magnesium sulfate. (a) Suggest an observation. (b) Why was excess used? (c) How do you know the reaction is complete? (d) How do you separate a pure sample of magnesium sulfate?", "answer": "(a) Fizzing/effervescence as carbon dioxide gas is produced; the solid dissolves. (b) To ensure all the acid is used up so the final salt solution is not contaminated with acid. (c) The reaction is complete when the fizzing stops and excess solid remains at the bottom. (d) Filter to remove excess solid. Gently evaporate the filtrate until near the crystallisation point. Allow to cool so crystals form. Filter crystals, wash with distilled water, and dry between filter papers.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.23", "question": "From a list of copper salts (copper carbonate, copper chloride, copper nitrate, copper sulfate), identify the salt that could be made by: mixing solutions of two salts, filtering the mixture, washing the residue, drying the residue.", "answer": "Copper carbonate \u2014 it is insoluble, so it can be made by precipitation. For example, mix copper sulfate solution with sodium carbonate solution: CuSO\u2084(aq) + Na\u2082CO\u2083(aq) \u2192 CuCO\u2083(s) + Na\u2082SO\u2084(aq). Filter, wash and dry the precipitate.", "marks": 2, "hasImage": false, "imagePath": null}, {"id": "Question C7.24", "question": "A student wants to make a sample of the insoluble salt lead(II) chloride. (a) Identify two substances that could be used. (b) Give the steps to produce a pure dry sample.", "answer": "(a) Lead(II) nitrate solution [Pb(NO\u2083)\u2082(aq)] and sodium chloride solution [NaCl(aq)] \u2014 both are soluble, and lead(II) chloride is insoluble. (b) Mix the two solutions together. The insoluble lead(II) chloride precipitates immediately as a white solid. Filter the mixture to collect the precipitate. Wash the precipitate with distilled water to remove soluble impurities. Dry in a warm oven.\n\n---\n\n## 7. Exam Focus Priorities (Ranked by Frequency)\n\n1. Neutralisation equations \u2014 writing word and balanced symbol equations for acid + base, acid + metal, acid + carbonate reactions (appears in nearly every exam).\n2. Solubility rules \u2014 predicting whether a salt is soluble or insoluble; choosing correct preparation method based on solubility.\n3. pH scale and indicators \u2014 interpreting pH values, identi", "marks": 2, "hasImage": false, "imagePath": null}], "totalMarks": 48};
+let timerInterval = null;
+let secondsLeft = 0;
+let startTime = null;
+
+document.getElementById('totalQ').textContent = EXAM.questions.length;
+document.getElementById('totalM').textContent = EXAM.totalMarks;
+document.getElementById('timeLimit').textContent = EXAM.timeMinutes;
+
+function startExam() {
+  document.getElementById('btnStart').classList.add('hidden');
+  document.getElementById('questionsArea').classList.remove('hidden');
+  document.getElementById('submitArea').classList.remove('hidden');
+  secondsLeft = EXAM.timeMinutes * 60;
+  startTime = Date.now();
+  renderQuestions();
+  timerInterval = setInterval(tick, 1000);
+  tick();
+}
+
+function tick() {
+  secondsLeft--;
+  const m = Math.floor(secondsLeft / 60);
+  const s = secondsLeft % 60;
+  const el = document.getElementById('timer');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = 'timer' + (secondsLeft < 300 ? (secondsLeft < 60 ? ' danger' : ' warning') : '');
+  if (secondsLeft <= 0) { clearInterval(timerInterval); submitExam(); }
+}
+
+function renderQuestions() {
+  const area = document.getElementById('questionsArea');
+  area.innerHTML = '';
+  EXAM.questions.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'q-card';
+    div.innerHTML = `
+      <div class="q-header">
+        <span class="q-num">Question ${i+1} — ${q.id}</span>
+        <span class="q-marks">[${q.marks} marks]</span>
+      </div>
+      <div class="q-text">${q.question}</div>
+      <textarea id="ans_${i}" placeholder="Write your answer here..."></textarea>
+      <div class="answer-reveal" id="reveal_${i}"><b>Model Answer:</b><br>${q.answer}</div>
+    `;
+    area.appendChild(div);
+  });
+}
+
+function submitExam() {
+  clearInterval(timerInterval);
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+  const m = Math.floor(elapsed / 60);
+  const s = elapsed % 60;
+
+  document.getElementById('submitArea').classList.add('hidden');
+  document.querySelectorAll('.answer-reveal').forEach(el => el.classList.add('show'));
+  document.querySelectorAll('textarea').forEach(el => el.disabled = true);
+  document.getElementById('timer').textContent = 'DONE';
+  document.getElementById('timer').className = 'timer';
+
+  const results = document.getElementById('resultsArea');
+  results.classList.remove('hidden');
+  results.innerHTML = `
+    <div class="results">
+      <h2>Exam Complete</h2>
+      <div class="time-taken">Time taken: ${m}m ${s}s</div>
+      <p style="margin-top:12px;color:#555;">Model answers shown below each question. Review your responses.</p>
+    </div>
+  `;
+
+  try {
+    const sessions = JSON.parse(localStorage.getItem('sf_exam_sessions') || '[]');
+    sessions.push({ date: new Date().toISOString(), questions: EXAM.questions.length, totalMarks: EXAM.totalMarks, timeSec: elapsed });
+    localStorage.setItem('sf_exam_sessions', JSON.stringify(sessions));
+  } catch(e) {}
+}
+</script>
+</body>
+</html>

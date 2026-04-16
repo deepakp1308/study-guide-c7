@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C7 — Acids, Bases and Salts — Interactive Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Arial, 'Helvetica Neue', sans-serif;
+    background: #f5f7fa;
+    color: #1a1a1a;
+    line-height: 1.6;
+  }
+  .header {
+    background: #1a3c5e;
+    color: white;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .header h1 { font-size: 24px; margin-bottom: 4px; }
+  .header p { opacity: 0.8; font-size: 14px; }
+  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+  .progress-bar {
+    background: #e0e0e0;
+    border-radius: 8px;
+    height: 8px;
+    margin: 20px 0;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: #2a5f8f;
+    height: 100%;
+    transition: width 0.3s ease;
+    border-radius: 8px;
+  }
+  .score-display {
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 16px;
+  }
+  .question-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: none;
+  }
+  .question-card.active { display: block; }
+  .question-card .q-number {
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .question-card .q-type {
+    display: inline-block;
+    background: #e8f0fe;
+    color: #1a3c5e;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .question-card .q-text {
+    font-size: 17px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    background: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .option:hover { border-color: #2a5f8f; background: #f0f4ff; }
+  .option.selected { border-color: #2a5f8f; background: #e8f0fe; }
+  .option.correct { border-color: #2d8a4e; background: #e8f5e9; }
+  .option.wrong { border-color: #c62828; background: #ffebee; }
+  .option:disabled { cursor: default; opacity: 0.85; }
+  .tf-btns { display: flex; gap: 12px; }
+  .tf-btns button {
+    flex: 1;
+    padding: 14px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    background: white;
+    transition: all 0.2s;
+  }
+  .tf-btns button:hover { border-color: #2a5f8f; }
+  .tf-btns button.correct { border-color: #2d8a4e; background: #e8f5e9; }
+  .tf-btns button.wrong { border-color: #c62828; background: #ffebee; }
+  .freeform-area {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+  }
+  .explanation {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-left: 3px solid #2a5f8f;
+    border-radius: 4px;
+    font-size: 14px;
+    display: none;
+  }
+  .explanation.show { display: block; }
+  .nav-btns {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+  }
+  .nav-btns button {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-next { background: #2a5f8f; color: white; }
+  .btn-next:hover { background: #1a3c5e; }
+  .btn-reveal { background: #e0e0e0; color: #333; }
+  .btn-reveal:hover { background: #d0d0d0; }
+  .results-card {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    display: none;
+  }
+  .results-card h2 { font-size: 28px; margin-bottom: 8px; }
+  .results-card .score-big {
+    font-size: 64px;
+    font-weight: 700;
+    color: #2a5f8f;
+    margin: 16px 0;
+  }
+  .results-card .grade { font-size: 18px; margin-bottom: 24px; }
+  .btn-restart {
+    padding: 12px 32px;
+    background: #2a5f8f;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>C7 — Acids, Bases and Salts</h1>
+  <p>Interactive Study Quiz</p>
+</div>
+<div class="container">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="score-display" id="scoreDisplay">Question 1 of —</div>
+  <div id="questionsContainer"></div>
+  <div class="results-card" id="resultsCard">
+    <h2>Quiz Complete!</h2>
+    <div class="score-big" id="finalScore">0%</div>
+    <div class="grade" id="gradeText"></div>
+    <button class="btn-restart" onclick="restart()">Try Again</button>
+  </div>
+</div>
+<script>
+const DATA = {"title": "C7 \u2014 Acids, Bases and Salts", "mcq": [{"id": "term_0", "type": "mcq", "question": "What is the definition of <b>Acid</b>?", "options": ["A method to find the exact volume of one solution needed to react with another", "A substance that produces H\u207a ions in aqueous solution; turns litmus red; pH &lt; 7", "An ionic compound formed when H in an acid is replaced by a metal or NH\u2084\u207a", "Ions that remain unchanged in solution during a reaction"], "correct": 1, "explanation": "A substance that produces H\u207a ions in aqueous solution; turns litmus red; pH &lt; 7"}, {"id": "term_1", "type": "mcq", "question": "What is the definition of <b>Base</b>?", "options": ["Formation of an insoluble solid when two solutions are mixed", "A substance that neutralises an acid; metal oxides and hydroxides are bases", "Reaction of an acid with a base to form a salt and water: H\u207a + OH\u207b \u2192 H\u2082O", "A substance that changes colour in acidic or alkaline solutions"], "correct": 1, "explanation": "A substance that neutralises an acid; metal oxides and hydroxides are bases"}, {"id": "term_2", "type": "mcq", "question": "What is the definition of <b>Alkali</b>?", "options": ["A soluble base; produces OH\u207b ions in aqueous solution; turns litmus blue; pH &gt; 7", "A substance chemically combined with water in its crystal structure", "A substance that can destroy or damage materials (skin, metals, clothing) by chemical action", "A scale from 0 to 14 measuring acidity/alkalinity; 7 is neutral"], "correct": 0, "explanation": "A soluble base; produces OH\u207b ions in aqueous solution; turns litmus blue; pH &gt; 7"}, {"id": "term_3", "type": "mcq", "question": "What is the definition of <b>Indicator</b>?", "options": ["A substance chemically combined with water in its crystal structure", "A metal oxide that reacts with both acids and alkalis (e.g. ZnO, Al\u2082O\u2083)", "A substance that changes colour in acidic or alkaline solutions", "Ions that remain unchanged in solution during a reaction"], "correct": 2, "explanation": "A substance that changes colour in acidic or alkaline solutions"}, {"id": "term_4", "type": "mcq", "question": "What is the definition of <b>pH scale</b>?", "options": ["A method to find the exact volume of one solution needed to react with another", "A scale from 0 to 14 measuring acidity/alkalinity; 7 is neutral", "A substance that produces H\u207a ions in aqueous solution; turns litmus red; pH &lt; 7", "A substance that can destroy or damage materials (skin, metals, clothing) by chemical action"], "correct": 1, "explanation": "A scale from 0 to 14 measuring acidity/alkalinity; 7 is neutral"}, {"id": "term_5", "type": "mcq", "question": "What is the definition of <b>Neutralisation</b>?", "options": ["Reaction of an acid with a base to form a salt and water: H\u207a + OH\u207b \u2192 H\u2082O", "The acid from which a salt is derived (HCl \u2192 chlorides, HNO\u2083 \u2192 nitrates, H\u2082SO\u2084 \u2192 sulfates)", "A substance that produces H\u207a ions in aqueous solution; turns litmus red; pH &lt; 7", "A metal oxide that reacts with acids; if soluble, forms an alkaline solution (e.g. CaO, MgO)"], "correct": 0, "explanation": "Reaction of an acid with a base to form a salt and water: H\u207a + OH\u207b \u2192 H\u2082O"}, {"id": "term_6", "type": "mcq", "question": "What is the definition of <b>Salt</b>?", "options": ["An ionic compound formed when H in an acid is replaced by a metal or NH\u2084\u207a", "Formation of an insoluble solid when two solutions are mixed", "A substance that can destroy or damage materials (skin, metals, clothing) by chemical action", "A substance that produces H\u207a ions in aqueous solution; turns litmus red; pH &lt; 7"], "correct": 0, "explanation": "An ionic compound formed when H in an acid is replaced by a metal or NH\u2084\u207a"}, {"id": "term_7", "type": "mcq", "question": "What is the definition of <b>Acidic oxide</b>?", "options": ["The acid from which a salt is derived (HCl \u2192 chlorides, HNO\u2083 \u2192 nitrates, H\u2082SO\u2084 \u2192 sulfates)", "A substance containing no water of crystallisation", "A substance that can destroy or damage materials (skin, metals, clothing) by chemical action", "A non-metal oxide that dissolves in water to form an acid (e.g. CO\u2082, SO\u2082)"], "correct": 3, "explanation": "A non-metal oxide that dissolves in water to form an acid (e.g. CO\u2082, SO\u2082)"}, {"id": "term_8", "type": "mcq", "question": "What is the definition of <b>Basic oxide</b>?", "options": ["A substance that can destroy or damage materials (skin, metals, clothing) by chemical action", "A metal oxide that reacts with acids; if soluble, forms an alkaline solution (e.g. CaO, MgO)", "A substance containing no water of crystallisation", "An oxide that does not react with acids or alkalis (e.g. H\u2082O, CO)"], "correct": 1, "explanation": "A metal oxide that reacts with acids; if soluble, forms an alkaline solution (e.g. CaO, MgO)"}, {"id": "term_9", "type": "mcq", "question": "What is the definition of <b>Amphoteric oxide</b>?", "options": ["A substance that changes colour in acidic or alkaline solutions", "A substance containing no water of crystallisation", "A metal oxide that reacts with both acids and alkalis (e.g. ZnO, Al\u2082O\u2083)", "A method to find the exact volume of one solution needed to react with another"], "correct": 2, "explanation": "A metal oxide that reacts with both acids and alkalis (e.g. ZnO, Al\u2082O\u2083)"}, {"id": "term_10", "type": "mcq", "question": "What is the definition of <b>Neutral oxide</b>?", "options": ["A substance containing no water of crystallisation", "A soluble base; produces OH\u207b ions in aqueous solution; turns litmus blue; pH &gt; 7", "An oxide that does not react with acids or alkalis (e.g. H\u2082O, CO)", "A substance that neutralises an acid; metal oxides and hydroxides are bases"], "correct": 2, "explanation": "An oxide that does not react with acids or alkalis (e.g. H\u2082O, CO)"}, {"id": "term_11", "type": "mcq", "question": "What is the definition of <b>Precipitation</b>?", "options": ["Formation of an insoluble solid when two solutions are mixed", "A substance containing no water of crystallisation", "A substance that changes colour in acidic or alkaline solutions", "Ions that remain unchanged in solution during a reaction"], "correct": 0, "explanation": "Formation of an insoluble solid when two solutions are mixed"}, {"id": "term_12", "type": "mcq", "question": "What is the definition of <b>Hydrated</b>?", "options": ["A soluble base; produces OH\u207b ions in aqueous solution; turns litmus blue; pH &gt; 7", "An oxide that does not react with acids or alkalis (e.g. H\u2082O, CO)", "A substance containing no water of crystallisation", "A substance chemically combined with water in its crystal structure"], "correct": 3, "explanation": "A substance chemically combined with water in its crystal structure"}, {"id": "term_13", "type": "mcq", "question": "What is the definition of <b>Anhydrous</b>?", "options": ["A scale from 0 to 14 measuring acidity/alkalinity; 7 is neutral", "A substance that changes colour in acidic or alkaline solutions", "A substance containing no water of crystallisation", "A method to find the exact volume of one solution needed to react with another"], "correct": 2, "explanation": "A substance containing no water of crystallisation"}, {"id": "term_14", "type": "mcq", "question": "What is the definition of <b>Titration</b>?", "options": ["A soluble base; produces OH\u207b ions in aqueous solution; turns litmus blue; pH &gt; 7", "A non-metal oxide that dissolves in water to form an acid (e.g. CO\u2082, SO\u2082)", "A method to find the exact volume of one solution needed to react with another", "A substance that can destroy or damage materials (skin, metals, clothing) by chemical action"], "correct": 2, "explanation": "A method to find the exact volume of one solution needed to react with another"}, {"id": "term_15", "type": "mcq", "question": "What is the definition of <b>Spectator ions</b>?", "options": ["An ionic compound formed when H in an acid is replaced by a metal or NH\u2084\u207a", "Reaction of an acid with a base to form a salt and water: H\u207a + OH\u207b \u2192 H\u2082O", "Ions that remain unchanged in solution during a reaction", "A substance that produces H\u207a ions in aqueous solution; turns litmus red; pH &lt; 7"], "correct": 2, "explanation": "Ions that remain unchanged in solution during a reaction"}, {"id": "term_16", "type": "mcq", "question": "What is the definition of <b>Parent acid</b>?", "options": ["A substance containing no water of crystallisation", "The acid from which a salt is derived (HCl \u2192 chlorides, HNO\u2083 \u2192 nitrates, H\u2082SO\u2084 \u2192 sulfates)", "Ions that remain unchanged in solution during a reaction", "A soluble base; produces OH\u207b ions in aqueous solution; turns litmus blue; pH &gt; 7"], "correct": 1, "explanation": "The acid from which a salt is derived (HCl \u2192 chlorides, HNO\u2083 \u2192 nitrates, H\u2082SO\u2084 \u2192 sulfates)"}, {"id": "term_17", "type": "mcq", "question": "What is the definition of <b>Corrosive</b>?", "options": ["A substance containing no water of crystallisation", "A soluble base; produces OH\u207b ions in aqueous solution; turns litmus blue; pH &gt; 7", "A substance that can destroy or damage materials (skin, metals, clothing) by chemical action", "A substance that neutralises an acid; metal oxides and hydroxides are bases"], "correct": 2, "explanation": "A substance that can destroy or damage materials (skin, metals, clothing) by chemical action"}], "freeform": [{"id": "qa_0", "type": "freeform", "question": "What do you understand by the word corrosive?", "answer": "Corrosive means a substance that can destroy or damage materials such as skin, metals, clothing and stonework by chemical action.", "marks": null}, {"id": "qa_1", "type": "freeform", "question": "What acid is present in (a) orange or lemon juice, (b) vinegar?", "answer": "(a) Citric acid (C\u2086H\u2088O\u2087). (b) Ethanoic acid (CH\u2083COOH).", "marks": null}, {"id": "qa_2", "type": "freeform", "question": "Methyl orange is an indicator. What does this mean?", "answer": "An indicator is a substance that changes colour depending on whether a solution is acidic or alkaline. Methyl orange turns red in acid and yellow in alkali.", "marks": null}, {"id": "qa_3", "type": "freeform", "question": "Is a solution acidic, alkaline or neutral if its pH is: (i) 11, (ii) 7, (iii) 8, (iv) 3?", "answer": "(i) pH 11 = alkaline; (ii) pH 7 = neutral; (iii) pH 8 = weakly alkaline; (iv) pH 3 = acidic.", "marks": null}, {"id": "qa_4", "type": "freeform", "question": "Which solution is more acidic: one with pH 4 or one with pH 1?", "answer": "The solution with pH 1 is more acidic. The lower the pH, the more acidic the solution.", "marks": null}, {"id": "qa_5", "type": "freeform", "question": "Write the formula for (a) sulfuric acid, (b) hydrochloric acid.", "answer": "(a) H\u2082SO\u2084; (b) HCl.", "marks": null}, {"id": "qa_6", "type": "freeform", "question": "Write balanced symbol equations for (i) copper oxide + nitric acid, (ii) zinc + hydrochloric acid.", "answer": "(i) CuO(s) + 2 HNO\u2083(aq) \u2192 Cu(NO\u2083)\u2082(aq) + H\u2082O(l); (ii) Zn(s) + 2 HCl(aq) \u2192 ZnCl\u2082(aq) + H\u2082(g).", "marks": null}, {"id": "qa_7", "type": "freeform", "question": "The ionic equation Zn(s) + 2H\u207a(aq) \u2192 Zn\u00b2\u207a(aq) + H\u2082(g) can be regarded as a redox reaction. Explain why. State which reactant has been oxidised.", "answer": "Zinc loses electrons (Zn \u2192 Zn\u00b2\u207a + 2e\u207b), so it is oxidised. Hydrogen ions gain electrons (2H\u207a + 2e\u207b \u2192 H\u2082), so they are reduced. Since both oxidation and reduction occur, it is a redox reaction. Zinc has been oxidised.", "marks": null}, {"id": "qa_8", "type": "freeform", "question": "What colour is the flame when sulfur burns?", "answer": "Bright blue flame.", "marks": null}, {"id": "qa_9", "type": "freeform", "question": "Define the term amphoteric oxide. Write balanced equations for aluminium oxide reacting with (a) hydrochloric acid and (b) sodium hydroxide.", "answer": "An amphoteric oxide can react with both acids and alkalis to produce a salt and water. (a) Al\u2082O\u2083(s) + 6 HCl(aq) \u2192 2 AlCl\u2083(aq) + 3 H\u2082O(l); (b) Al\u2082O\u2083(s) + 2 NaOH(aq) \u2192 2 NaAlO\u2082(aq) + H\u2082O(l).", "marks": null}, {"id": "qa_10", "type": "freeform", "question": "What are the parent acids of (a) potassium sulfate, (b) silver nitrate, (c) calcium carbonate?", "answer": "(a) Sulfuric acid (H\u2082SO\u2084); (b) Nitric acid (HNO\u2083); (c) Carbonic acid (H\u2082CO\u2083).", "marks": null}, {"id": "qa_11", "type": "freeform", "question": "Which acid and alkali would react to form (a) sodium chloride, (b) calcium nitrate, (c) ammonium sulfate?", "answer": "(a) HCl + NaOH; (b) 2 HNO\u2083 + Ca(OH)\u2082; (c) H\u2082SO\u2084 + 2 NH\u2083(aq).", "marks": null}, {"id": "qa_12", "type": "freeform", "question": "(a) The salts of which acid are all soluble in water? (b) Which two of the following are soluble: lead chloride, potassium sulfate, barium sulfate, silver chloride, ammonium nitrate?", "answer": "(a) Nitric acid \u2014 all nitrates are soluble. (b) Potassium sulfate and ammonium nitrate are soluble. (Lead chloride, barium sulfate and silver chloride are all insoluble.)", "marks": null}, {"id": "qa_13", "type": "freeform", "question": "Name the salts formed when: (a) dilute HCl reacts with magnesium, (b) calcium oxide reacts with dilute HNO\u2083, (c) zinc carbonate reacts with dilute H\u2082SO\u2084.", "answer": "(a) Magnesium chloride (MgCl\u2082); (b) Calcium nitrate (Ca(NO\u2083)\u2082); (c) Zinc sulfate (ZnSO\u2084).", "marks": null}, {"id": "qa_14", "type": "freeform", "question": "Which method (A or B) would you use to prepare zinc sulfate from the insoluble base zinc oxide? Write down the reagent and the word equation.", "answer": "Method A (excess insoluble base + acid). Reagent: dilute sulfuric acid. Word equation: zinc oxide + sulfuric acid \u2192 zinc sulfate + water.", "marks": null}, {"id": "qa_15", "type": "freeform", "question": "Which of these salts can be prepared by precipitation? (A) silver iodide, (B) magnesium nitrate, (C) lead(II) chloride.", "answer": "(A) Silver iodide \u2014 insoluble, so prepared by precipitation. (C) Lead(II) chloride \u2014 insoluble, so prepared by precipitation. (B) Magnesium nitrate is soluble, so it would be made by neutralisation/titration, NOT precipitation.", "marks": null}, {"id": "qa_16", "type": "freeform", "question": "The insoluble salt barium sulfate can be prepared from barium nitrate by precipitation. (a) Name a soluble salt that could be added to give a precipitate of barium sulfate. (b) What colour is the precipitate?", "answer": "(a) Any soluble sulfate, e.g. sodium sulfate (Na\u2082SO\u2084) or potassium sulfate (K\u2082SO\u2084). (b) White.", "marks": null}, {"id": "qa_17", "type": "freeform", "question": "Metals and non-metals produce different types of oxides. Identify which row correctly defines the nature of the oxides: sulfur forms an acidic oxide; magnesium forms a basic oxide.", "answer": "Row D \u2014 sulfur (non-metal) forms an acidic oxide; magnesium (metal) forms a basic oxide.", "marks": null}, {"id": "qa_18", "type": "freeform", "question": "A list of salts: barium sulfate, copper sulfate, potassium carbonate, sodium chloride, zinc nitrate. Identify the salt that: (a) cannot safely be made by reacting acid with a metal, (b) is made by titration, (c) is insoluble, (d) reacts with acid to produce a gas.", "answer": "(a) Copper sulfate \u2014 copper is too unreactive to react with dilute acid. (b) Sodium chloride \u2014 both NaOH and HCl are soluble, so titration (Method B) must be used. (c) Barium sulfate \u2014 insoluble in water. (d) Potassium carbonate \u2014 carbonates react with acid to produce CO\u2082 gas.", "marks": null}, {"id": "qa_19", "type": "freeform", "question": "From a list of copper salts (copper carbonate, copper chloride, copper nitrate, copper sulfate), identify the salt that could be made by: mixing solutions of two salts, filtering the mixture, washing the residue, drying the residue.", "answer": "Copper carbonate \u2014 it is insoluble, so it can be made by precipitation. For example, mix copper sulfate solution with sodium carbonate solution: CuSO\u2084(aq) + Na\u2082CO\u2083(aq) \u2192 CuCO\u2083(s) + Na\u2082SO\u2084(aq). Filter, wash and dry the precipitate.", "marks": null}], "truefalse": [{"id": "tf_0", "type": "truefalse", "statement": "Common acids \u2014 organic (weak) and mineral (strong):", "correct": true, "explanation": "Common acids \u2014 organic (weak) and mineral (strong):"}, {"id": "tf_1", "type": "truefalse", "statement": "Litmus \u2014 turns red in acid, blue in alkali (purple when neutral).", "correct": true, "explanation": "Litmus \u2014 turns red in acid, blue in alkali (purple when neutral)."}, {"id": "tf_2", "type": "truefalse", "statement": "Methyl orange \u2014 turns red in acid, yellow in alkali (orange when neutral).", "correct": true, "explanation": "Methyl orange \u2014 turns red in acid, yellow in alkali (orange when neutral)."}, {"id": "tf_3", "type": "truefalse", "statement": "Universal indicator \u2014 gives a range of colours corresponding to different pH values.", "correct": true, "explanation": "Universal indicator \u2014 gives a range of colours corresponding to different pH values."}, {"id": "tf_4", "type": "truefalse", "statement": "pH &lt; 7 \u2014 acidic (lower number = stronger acid)", "correct": true, "explanation": "pH &lt; 7 \u2014 acidic (lower number = stronger acid)"}, {"id": "tf_5", "type": "truefalse", "statement": "pH = 7 \u2014 neutral (pure water, sugar solution)", "correct": true, "explanation": "pH = 7 \u2014 neutral (pure water, sugar solution)"}, {"id": "tf_6", "type": "truefalse", "statement": "pH &gt; 7 \u2014 alkaline / basic (higher number = stronger alkali)", "correct": true, "explanation": "pH &gt; 7 \u2014 alkaline / basic (higher number = stronger alkali)"}, {"id": "tf_7", "type": "truefalse", "statement": "Worked example \u2014 neutralisation of HCl with NaOH:", "correct": true, "explanation": "Worked example \u2014 neutralisation of HCl with NaOH:"}, {"id": "tf_8", "type": "truefalse", "statement": "Ionic equation (same for ALL acid\u2013alkali neutralisations):", "correct": true, "explanation": "Ionic equation (same for ALL acid\u2013alkali neutralisations):"}, {"id": "tf_9", "type": "truefalse", "statement": "Example \u2014 preparing carbon dioxide in the lab:", "correct": true, "explanation": "Example \u2014 preparing carbon dioxide in the lab:"}, {"id": "tf_10", "type": "truefalse", "statement": "Examples of acidic oxides: CO\u2082, SO\u2082, SO\u2083, NO\u2082, P\u2082O\u2085, SiO\u2082", "correct": true, "explanation": "Examples of acidic oxides: CO\u2082, SO\u2082, SO\u2083, NO\u2082, P\u2082O\u2085, SiO\u2082"}, {"id": "tf_11", "type": "truefalse", "statement": "Examples of basic oxides: CaO, MgO, CuO, K\u2082O, Na\u2082O, FeO, Fe\u2082O\u2083", "correct": true, "explanation": "Examples of basic oxides: CaO, MgO, CuO, K\u2082O, Na\u2082O, FeO, Fe\u2082O\u2083"}, {"id": "tf_12", "type": "truefalse", "statement": "Examples: H\u2082O (water), CO (carbon monoxide), NO (nitrogen monoxide)", "correct": true, "explanation": "Examples: H\u2082O (water), CO (carbon monoxide), NO (nitrogen monoxide)"}, {"id": "tf_13", "type": "truefalse", "statement": "ZnO reacting as a base (with acid):", "correct": true, "explanation": "ZnO reacting as a base (with acid):"}, {"id": "tf_14", "type": "truefalse", "statement": "ZnO reacting as an acid (with alkali):", "correct": true, "explanation": "ZnO reacting as an acid (with alkali):"}]};
+let allQ = [];
+let idx = 0;
+let score = 0;
+let answered = 0;
+
+function init() {
+  allQ = [...(DATA.mcq||[]), ...(DATA.truefalse||[]), ...(DATA.freeform||[])];
+  if (!allQ.length) { document.getElementById('scoreDisplay').textContent = 'No questions available.'; return; }
+  idx = 0; score = 0; answered = 0;
+  renderAll();
+  showQuestion(0);
+}
+
+function renderAll() {
+  const c = document.getElementById('questionsContainer');
+  c.innerHTML = '';
+  allQ.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = 'q_' + i;
+
+    let typeLabel = q.type === 'mcq' ? 'Multiple Choice' : q.type === 'truefalse' ? 'True / False' : 'Written Answer';
+    let inner = `<div class="q-number">Question ${i+1} of ${allQ.length}</div>`;
+    inner += `<span class="q-type">${typeLabel}</span>`;
+
+    if (q.type === 'mcq') {
+      inner += `<div class="q-text">${q.question}</div>`;
+      q.options.forEach((o, oi) => {
+        inner += `<button class="option" data-qi="${i}" data-oi="${oi}" onclick="answerMCQ(${i},${oi})">${o}</button>`;
+      });
+      inner += `<div class="explanation" id="expl_${i}">${q.explanation||''}</div>`;
+    } else if (q.type === 'truefalse') {
+      inner += `<div class="q-text">${q.statement}</div>`;
+      inner += `<div class="tf-btns"><button data-qi="${i}" data-val="true" onclick="answerTF(${i},true)">True</button>`;
+      inner += `<button data-qi="${i}" data-val="false" onclick="answerTF(${i},false)">False</button></div>`;
+      inner += `<div class="explanation" id="expl_${i}">Correct statement: ${q.explanation||''}</div>`;
+    } else {
+      inner += `<div class="q-text">${q.question}</div>`;
+      inner += `<textarea class="freeform-area" id="ans_${i}" placeholder="Type your answer..."></textarea>`;
+      inner += `<div class="explanation" id="expl_${i}"><b>Model answer:</b> ${q.answer||''}</div>`;
+    }
+
+    inner += `<div class="nav-btns">`;
+    if (q.type === 'freeform') inner += `<button class="btn-reveal" onclick="revealFreeform(${i})">Show Answer</button>`;
+    else inner += `<span></span>`;
+    inner += `<button class="btn-next" id="next_${i}" onclick="nextQ()">${i===allQ.length-1?'Finish':'Next →'}</button>`;
+    inner += `</div>`;
+
+    card.innerHTML = inner;
+    c.appendChild(card);
+  });
+}
+
+function showQuestion(n) {
+  document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+  const card = document.getElementById('q_' + n);
+  if (card) card.classList.add('active');
+  document.getElementById('progressFill').style.width = ((n+1)/allQ.length*100) + '%';
+  document.getElementById('scoreDisplay').textContent = `Question ${n+1} of ${allQ.length} · Score: ${score}/${answered}`;
+}
+
+function answerMCQ(qi, oi) {
+  const q = allQ[qi];
+  const btns = document.querySelectorAll(`button[data-qi="${qi}"]`);
+  btns.forEach(b => { b.disabled = true; b.classList.remove('selected'); });
+  btns[oi].classList.add('selected');
+  if (oi === q.correct) { btns[oi].classList.add('correct'); score++; }
+  else { btns[oi].classList.add('wrong'); btns[q.correct].classList.add('correct'); }
+  answered++;
+  document.getElementById('expl_' + qi).classList.add('show');
+  document.getElementById('scoreDisplay').textContent = `Question ${qi+1} of ${allQ.length} · Score: ${score}/${answered}`;
+}
+
+function answerTF(qi, val) {
+  const q = allQ[qi];
+  const btns = document.querySelectorAll(`button[data-qi="${qi}"]`);
+  btns.forEach(b => b.disabled = true);
+  const correct = val === q.correct;
+  btns.forEach(b => {
+    if (String(b.dataset.val) === String(q.correct)) b.classList.add('correct');
+    if (b.dataset.val === String(val) && !correct) b.classList.add('wrong');
+  });
+  if (correct) score++;
+  answered++;
+  document.getElementById('expl_' + qi).classList.add('show');
+  document.getElementById('scoreDisplay').textContent = `Question ${qi+1} of ${allQ.length} · Score: ${score}/${answered}`;
+}
+
+function revealFreeform(qi) {
+  document.getElementById('expl_' + qi).classList.add('show');
+  answered++;
+  document.getElementById('scoreDisplay').textContent = `Question ${qi+1} of ${allQ.length} · Score: ${score}/${answered}`;
+}
+
+function nextQ() {
+  idx++;
+  if (idx >= allQ.length) { showResults(); return; }
+  showQuestion(idx);
+}
+
+function showResults() {
+  document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+  const pct = answered > 0 ? Math.round(score/answered*100) : 0;
+  document.getElementById('finalScore').textContent = pct + '%';
+  let grade = pct >= 90 ? 'Outstanding!' : pct >= 70 ? 'Great work!' : pct >= 50 ? 'Good effort — keep studying!' : 'Review the material and try again.';
+  document.getElementById('gradeText').textContent = grade + ` (${score}/${answered} correct)`;
+  document.getElementById('resultsCard').style.display = 'block';
+  document.getElementById('progressFill').style.width = '100%';
+  // Save to localStorage for dashboard
+  try {
+    const sessions = JSON.parse(localStorage.getItem('sf_quiz_sessions') || '[]');
+    sessions.push({ date: new Date().toISOString(), score, total: answered, pct });
+    localStorage.setItem('sf_quiz_sessions', JSON.stringify(sessions));
+  } catch(e) {}
+}
+
+function restart() {
+  document.getElementById('resultsCard').style.display = 'none';
+  init();
+}
+
+init();
+</script>
+</body>
+</html>
